@@ -1,5 +1,6 @@
 # Two-Player Reaction Time Game
 
+
 A bare-metal hardware-software system designed for the PIC16F877A microcontroller that evaluates user reaction speeds with millisecond-level precision. This project demonstrates low-level firmware engineering, register configuration, peripheral driver development, and hardware-software emulation.
 
 ## 🚀 System Architecture & Features
