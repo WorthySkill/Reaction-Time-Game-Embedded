@@ -1,25 +1,33 @@
 # Two-Player Reaction Time Game
 
+A reaction game for the PIC16F877A microcontroller. A red light means wait. When the green light comes on, the first player to press their button wins, and the LCD shows the time in milliseconds.
 
-A bare-metal hardware-software system designed for the PIC16F877A microcontroller that evaluates user reaction speeds with millisecond-level precision. This project demonstrates low-level firmware engineering, register configuration, peripheral driver development, and hardware-software emulation.
+## How it works
 
-## 🚀 System Architecture & Features
-* **Precision Interval Timing:** Configured the internal 16-bit Timer1 module to trigger a high-priority peripheral interrupt exactly every 1.00 milliseconds at a $4\text{ MHz}$ oscillator frequency ($F_{osc}/4$ instruction cycle).
-* **Cheat & False-Start Detection:** Designed a continuous loop monitoring system during the random staging window ($2\text{s} - 6\text{s}$) to catch immediate player fouls and penalize early button clicks before the green flash.
-* **Peripheral Hardware Drivers:** Programmed custom operational interfaces for a character $16\times2$ Liquid Crystal Display (LCD) and a multi-channel LED/button matrix over dedicated GPIO banks.
-* **Persistent Session Data:** Implemented local state variables tracking a rolling session high score to dynamically display runtime records on the secondary UI banner.
+- **Millisecond timer:** Timer1 interrupts every 1 ms. At 4 MHz it counts 1000 instruction cycles, starting from 64536 (`0xFC18`), until it overflows.
+- **Random wait:** the green light comes after about 2 to 6 seconds. The time taken to press Start seeds the random number, so it changes each round.
+- **False starts:** pressing a button before the green light ends the round and shows which player did it.
+- **Too slow:** the round ends if nobody presses within 5 seconds.
+- **Best time:** shown on the start screen until the power goes off.
 
-## 🎛️ Low-Level Register Configurations
-* `T1CON = 0x00` - Initializes Timer1 with a 1:1 internal clock prescaler.
-* `TMR1H = 0xFC`, `TMR1L = 0x18` - Preloads the 16-bit register value ($65536 - 1000 = 64536$) to generate an overflow flag exactly every $1000$ instruction cycles ($1\text{ ms}$).
-* `INTCON.GIE = 1`, `INTCON.PEIE = 1` - Master global and peripheral interrupt flags enabling asynchronous context switches inside the ISR.
+## Connections
 
-## 🛠️ Tech Stack & Tools
-* **Language:** Embedded C / Bare-Metal Hardware Layout
-* **Hardware Target:** PIC16F877A Microcontroller
-* **IDE & Toolchain:** MikroC PRO for PIC / MPLAB X
-* **Simulation & Verification:** Proteus Design Suite
+| Part | Pins |
+|---|---|
+| 16x2 LCD | RC2 to RC7 |
+| Green / red LED | RB0 / RB1 |
+| Player 1 / player 2 button | RD0 / RD1 |
+| Start button | RD7 |
 
-## 📁 Repository Structure
-* `EmbProject.c` - Complete source code file containing register initialization routines, the main state-machine loop, and the asynchronous Interrupt Service Routine (ISR).
-* `Simulation/` - Structural project files and schematic layout models configured for Proteus verification.
+## How to run
+
+**Simulation:** open `Simulation/Reaction_Time_Game.pdsprj` in Proteus. If it asks for the program file, choose `Simulation/Project_Firmware.hex`.
+
+**From source:** open `main.c` in mikroC PRO for PIC, select the PIC16F877A at 4 MHz, and build. The code uses mikroC's own LCD library and bit syntax, so other compilers need changes.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `main.c` | game loop, timer interrupt and LCD screens |
+| `Simulation/` | Proteus project and compiled firmware |
